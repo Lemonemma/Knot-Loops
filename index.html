@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knot & Loop — Handmade Crochet</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff7fb;
+    --card:#ffffff;
+    --muted:#6b5960;
+    --accent:#d97bd8;
+    --accent-2:#f6c4f0;
+    --accent-3:#ffd6ec;
+    --shadow:0 8px 20px rgba(104,56,94,0.08);
+    --radius:18px;
+    --glass:rgba(255,255,255,0.6);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Poppins, sans-serif;}
+  body, html{height:100%;background:var(--bg);}
+  a{text-decoration:none;color:inherit;}
+  button{cursor:pointer;}
+
+  /* ---------------- LOGIN PAGE ---------------- */
+  #loginPage{position:relative;width:100%;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .login-slideshow{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:150px;gap:6px;opacity:0.3;z-index:1;}
+  .login-slideshow img{width:100%;height:100%;object-fit:cover;border-radius:12px;transition:transform 0.6s;}
+  .login-card{position:relative;z-index:2;background:rgba(255,255,255,0.85);padding:36px;border-radius:18px;box-shadow:var(--shadow);text-align:center;max-width:360px;width:90%;}
+  .login-card h1{font-family:Pacifico,cursive;color:#6e1a63;font-size:32px;margin-bottom:12px;}
+  .login-card p{margin-bottom:18px;color:var(--muted);}
+  .login-card input{width:100%;padding:10px 12px;margin-bottom:12px;border-radius:12px;border:1px solid #eee;}
+  .login-card button{padding:12px 18px;background:linear-gradient(90deg,var(--accent),#b84aa7);color:white;border:none;border-radius:12px;font-weight:700;width:100%;}
+
+  /* ---------------- NAVIGATION ---------------- */
+  header{display:none;} /* shown in shop/cart/about */
+  nav{display:flex;justify-content:center;gap:18px;margin-bottom:12px;flex-wrap:wrap;}
+  .nav-link{padding:8px 12px;border-radius:10px;font-weight:600;color:var(--muted);}
+  .nav-link.active{background:var(--card);box-shadow:var(--shadow);}
+
+  /* ---------------- PAGES ---------------- */
+  main{max-width:1100px;margin:24px auto;padding:0 20px;display:none;}
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* ---------------- SHOP ---------------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;}
+  .card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .25s;}
+  .card:hover{transform:translateY(-6px);}
+  .product-img{width:100%;height:180px;object-fit:cover;}
+  .meta{padding:10px;}
+  .meta .title{font-weight:700;color:#6e1a63;margin-bottom:4px;}
+  .meta .price{font-weight:800;}
+  .klarna-widget{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.4));border:1px dashed rgba(183,67,140,0.15);font-size:13px;}
+  .klarna-pill{background:#fff;padding:4px 6px;border-radius:6px;font-weight:700;}
+  .card button{margin-top:8px;padding:8px 10px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#b84aa7);color:white;font-weight:700;width:100%;}
+
+  /* ---------------- CART ---------------- */
+  #cartPage table{width:100%;border-collapse:collapse;margin-bottom:12px;}
+  #cartPage th, #cartPage td{border:1px solid #eee;padding:8px;text-align:center;}
+  #cartPage th{background:#f6c4f0;}
+  #cartPage .cta{padding:8px 12px;background:linear-gradient(90deg,var(--accent),#b84aa7);color:white;border-radius:10px;text-decoration:none;display:inline-block;margin-top:10px;}
+
+  /* ---------------- ABOUT ---------------- */
+  #aboutPage p{margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<section id="loginPage" class="page active">
+  <div class="login-slideshow" id="loginSlideshow"></div>
+  <div class="login-card">
+    <h1>Knot & Loop</h1>
+    <p>Cozy handmade crochet items.</p>
+    <input type="text" placeholder="Your email">
+    <button id="enterShopBtn">Enter Shop</button>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<header>
+  <div class="logo-text" style="font-family:Pacifico,cursive;color:#6e1a63;font-size:28px;text-align:center;margin-bottom:12px;">Knot & Loop</div>
+  <nav id="mainNav">
+    <a class="nav-link" href="#shop" data-page="shop">Shop</a>
+    <a class="nav-link" href="#cart" data-page="cart">Cart</a>
+    <a class="nav-link" href="#about" data-page="about">About</a>
+  </nav>
+</header>
+<main>
+  <!-- SHOP PAGE -->
+  <section id="shopPage" class="page">
+    <h2>Shop</h2>
+    <div class="grid" id="productGridShop"></div>
+  </section>
+
+  <!-- CART PAGE -->
+  <section id="cartPage" class="page">
+    <h2>Your Cart</h2>
+    <table>
+      <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th>Action</th></tr></thead>
+      <tbody id="cartBody"></tbody>
+    </table>
+    <div>Total: $<span id="cartTotal">0</span></div>
+    <a href="#" id="checkoutBtn" class="cta" target="_blank">Checkout via Google Form</a>
+  </section>
+
+  <!-- ABOUT PAGE -->
+  <section id="aboutPage" class="page">
+    <h2>About the Maker</h2>
+    <p>Hello — I’m the hands behind Knot & Loop. Each item is handmade with love and care.</p>
+    <p>Materials: high-quality acrylic & cotton yarns, eco-friendly stuffing. Turnaround: 3–7 days for ready items.</p>
+  </section>
+</main>
+
+<footer style="text-align:center;margin-top:20px;color:var(--muted);">© <span id="year"></span> Knot & Loop</footer>
+
+<script>
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfyF1dRcbW4ssERsXHpyOGPMEXs4w2ZJGBC4SHfT7eUcQ59SA/viewform?usp=sharing";
+
+const products = [
+  {id:1,title:'Mini Plush Bunny',type:'plushie',price:15,img:'https://images.unsplash.com/photo-1547592180-3b6b3c9a3e6b?q=80&w=800&auto=format&fit=crop'},
+  {id:2,title:'Chunky Beanie',type:'hat',price:12,img:'https://images.unsplash.com/photo-1546415778-8e1b2d0b6b59?q=80&w=800&auto=format&fit=crop'},
+  {id:3,title:'Straw Market Bag',type:'bag',price:20,img:'https://images.unsplash.com/photo-1603898037225-9b7d3f9c6a2a?q=80&w=800&auto=format&fit=crop'},
+  {id:4,title:'Rainbow Plush',type:'plushie',price:18,img:'https://images.unsplash.com/photo-1540574163026-643ea20ade25?q=80&w=800&auto=format&fit=crop'},
+  {id:5,title:'Slouchy Hat',type:'hat',price:14,img:'https://images.unsplash.com/photo-1520975914902-5a6a8b1b0f86?q=80&w=800&auto=format&fit=crop'}
+];
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// ---------------- LOGIN SLIDESHOW ----------------
+const loginSlideshow = document.getElementById('loginSlideshow');
+products.forEach(p=>{
+  const img = document.createElement('img');
+  img.src=p.img;
+  loginSlideshow.appendChild(img);
+});
+let slideIndex=0;
+setInterval(()=>{
+  const imgs = loginSlideshow.querySelectorAll('img');
+  imgs.forEach((img,i)=>img.style.transform=`translateY(${(i-slideIndex)*10}px)`);
+  slideIndex=(slideIndex+1)%products.length;
+},3000);
+
+// ---------------- ROUTING ----------------
+const pages = {
+  shop: document.getElementById('shopPage'),
+  cart: document.getElementById('cartPage'),
+  about: document.getElementById('aboutPage')
+};
+const navLinks = document.querySelectorAll('#mainNav .nav-link');
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  pages[name].classList.add('active');
+  main.style.display='block';
+  header.style.display='block';
+  loginPage.style.display='none';
+  navLinks.forEach(a=>a.classList.toggle('active',a.dataset.page===name));
+  if(name==='cart') renderCart();
+}
+navLinks.forEach(a=>a.addEventListener('click',()=>showPage(a.dataset.page)));
+
+document.getElementById('enterShopBtn').addEventListener('click',()=>showPage('shop'));
+
+const main=document.querySelector('main');
+const header=document.querySelector('header');
+const loginPage=document.getElementById('loginPage');
+
+// ---------------- SHOP ----------------
+const grid=document.getElementById('productGridShop');
+const cart=[];
+function renderShop(){
+  grid.innerHTML='';
+  products.forEach(p=>{
+    const card=document.createElement('div');card.className='card';
+    card.innerHTML=`<img class="product-img" src="${p.img}" alt="${p.title}">
+      <div class="meta">
+        <div class="title">${p.title}</div>
+        <div class="price">$${p.price}</div>
+        <div class="klarna-widget"><div class="klarna-pill">Pay in 4</div><div>from $${(p.price/4).toFixed(2)}/installment</div></div>
+        <button data-id="${p.id}">Add to Cart</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+renderShop();
+
+// ---------------- CART ----------------
+function renderCart(){
+  const tbody=document.getElementById('cartBody');
+  tbody.innerHTML='';
+  let total=0;
+  cart.forEach(item=>{
+    const tr=document.createElement('tr');
+    const itemTotal=item.qty*item.price;
+    total+=itemTotal;
+    tr.innerHTML=`<td>${item.title}</td>
+      <td>$${item.price}</td>
+      <td><input type="number" min="1" value="${item.qty}" data-id="${item.id}" style="width:50px"></td>
+      <td>$${itemTotal}</td>
+      <td><button data-id="${item.id}">Remove</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('cartTotal').textContent=total.toFixed(2);
+
+  // quantity change
+  tbody.querySelectorAll('input[type="number"]').forEach(input=>{
+    input.addEventListener('change', e=>{
+      const id=+input.dataset.id;
+      const item=cart.find(c=>c.id===id);
+      item.qty=+input.value;
+      renderCart();
+    });
+  });
+
+  // remove button
+  tbody.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id=+btn.dataset.id;
+      const index=cart.findIndex(c=>c.id===id);
+      if(index>-1) cart.splice(index,1);
+      renderCart();
+    });
+  });
+
+  // checkout button
+  const checkout=document.getElementById('checkoutBtn');
+  if(cart.length>0){
+    const formBody=cart.map(c=>`${c.title} x ${c.qty}`).join(', ');
+    checkout.href=GOOGLE_FORM_URL + `?entry.123456=${encodeURIComponent(formBody)}`;
+  }else checkout.href='#';
+}
+
+// ---------------- ADD TO CART ----------------
+grid.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn) return;
+  const id=+btn.dataset.id;
+  const product=products.find(p=>p.id===id);
+  const cartItem=cart.find(c=>c.id===id);
+  if(cartItem) cartItem.qty+=1;
+  else cart.push({...product,qty:1});
+  alert(`${product.title} added to cart`);
+});
+
+</script>
+</body>
+</html>
